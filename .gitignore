@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.claude/
+node_modules/
+dist/
+target/
+runs/
+*.pt
+data/raw/
+data/deepcrack/*
+!data/deepcrack/README.md
