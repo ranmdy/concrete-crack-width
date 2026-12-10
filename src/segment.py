@@ -56,7 +56,7 @@ def detect_classical(gray, kernel_px=31, k_high=6.0, k_low=3.0, min_len_px=30,
                      keep=None, blur=1.0):
     """Rough crack mask: black-hat + hysteresis threshold + shape filter.
 
-    Thresholds are in units of the robust spread (MAD) of the depth map, so the
+    Thresholds are in units of the median absolute deviation of the depth map, so the
     same numbers work on dull and contrasty photos.
     """
     gray = to_gray(gray)

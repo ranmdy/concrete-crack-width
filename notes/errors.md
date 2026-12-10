@@ -53,3 +53,9 @@ Real cracks get dark debris and deeper spots too, so I fixed this in the method,
 ## 2026-12-10 - marker measured as a 6 mm crack when scale came from --mm-per-px
 
 The marker is only blanked out of the crack search when it's used for scale. With `--mm-per-px` or `--ruler`, the marker's black square edges went through the black-hat filter as a crack and the report said max 6.3 mm. Now the script always looks for a marker and blanks it if there is one, whatever the scale source. Same photo afterwards: max 2.00 mm, which is the widest line. Fixed.
+
+## 2026-12-10 - DeepCrack width error dominated by a few very wide cracks
+
+The full test run gave a width mean absolute error of 3.5 px, which didn't fit with a median error of about 1 px. Sorting by error, the worst images all have labelled cracks 37 to 50 px wide, while the black-hat kernel tuned on train is 31 px. A closing can't fill a dark area wider than its kernel, so only the two edges of those cracks come through. Checked on 11301-3: kernel 31 gives F1 0.37, kernel 61 gives 0.79, kernel 121 gives 0.91.
+
+Not fixed. For photos, the kernel is set from mm/px and `--max-crack-mm` (default 3 mm), so it scales with the image. For DeepCrack (no scale) the fix would be a multi-scale black-hat, or the max over a few kernels. I didn't retune on the test set. The numbers in the README are from the single run with train-picked parameters, and the README explains the outliers. Open.

@@ -107,7 +107,6 @@ def annotate(res):
     fs = big / 1600
     lw = max(1, int(round(big / 800)))
 
-    k = res["upsample"]
     edge = cv2.resize(res["fine"].astype(np.float32), (w, h), interpolation=cv2.INTER_AREA) >= 0.5
     contours, _ = cv2.findContours(edge.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
     cv2.drawContours(img, contours, -1, (255, 255, 0), max(1, lw // 2))
