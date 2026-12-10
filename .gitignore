@@ -13,3 +13,6 @@ runs/
 data/raw/
 data/deepcrack/*
 !data/deepcrack/README.md
+
+outputs/check/
+*.safetensors
