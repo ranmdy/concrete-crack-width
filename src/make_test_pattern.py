@@ -197,10 +197,13 @@ if __name__ == "__main__":
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     if a.print:
-        img = printable()
+        from PIL import Image
+        img = Image.fromarray(cv2.cvtColor(printable(), cv2.COLOR_BGR2RGB)).convert("L")
+        # without the dpi tag most print dialogs pick their own scale
         path = os.path.join(a.out, "crack_width_pattern_A4_600dpi.png")
-        cv2.imwrite(path, img)
-        print("wrote", path, img.shape)
+        img.save(path, dpi=(600, 600))
+        img.save(path.replace(".png", ".pdf"), resolution=600)
+        print("wrote", path, "and the pdf", img.size)
     if a.examples:
         for ppmm, tilt, surf in [(12, 0, "paper"), (12, 30, "paper"), (12, 20, "concrete")]:
             img, _ = fake_photo(ppmm, tilt, surf)

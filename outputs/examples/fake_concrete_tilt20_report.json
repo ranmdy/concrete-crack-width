@@ -1,0 +1,65 @@
+{
+  "photo": "fake_concrete_12pxmm_tilt20.jpg",
+  "method": "classical",
+  "unit": "mm",
+  "scale_source": "ArUco marker, perspective corrected",
+  "mm_per_px": 0.08491281175461207,
+  "measured_on": "perspective corrected image",
+  "upsample": 4,
+  "n_points": 16284,
+  "max": 2.0597615242004395,
+  "p95": 1.9525070190429688,
+  "mean": 0.7245969176292419,
+  "median": 0.46406295895576477,
+  "min": 0.11675512045621872,
+  "limits": [
+    {
+      "code": "EC2",
+      "case": "RC, exposure X0 / XC1 (appearance only)",
+      "limit_mm": 0.4,
+      "max_exceeds": true
+    },
+    {
+      "code": "EC2",
+      "case": "RC, exposure XC2-XC4, XD1-XD2, XS1-XS3",
+      "limit_mm": 0.3,
+      "max_exceeds": true
+    },
+    {
+      "code": "EC2",
+      "case": "Bonded prestressed, X0-XC4",
+      "limit_mm": 0.2,
+      "max_exceeds": true
+    },
+    {
+      "code": "ACI 224R",
+      "case": "Dry air or protective membrane (0.016 in.)",
+      "limit_mm": 0.41,
+      "max_exceeds": true
+    },
+    {
+      "code": "ACI 224R",
+      "case": "Humidity, moist air, soil (0.012 in.)",
+      "limit_mm": 0.3,
+      "max_exceeds": true
+    },
+    {
+      "code": "ACI 224R",
+      "case": "Deicing chemicals (0.007 in.)",
+      "limit_mm": 0.18,
+      "max_exceeds": true
+    },
+    {
+      "code": "ACI 224R",
+      "case": "Seawater and seawater spray, wetting and drying (0.006 in.)",
+      "limit_mm": 0.15,
+      "max_exceeds": true
+    },
+    {
+      "code": "ACI 224R",
+      "case": "Water-retaining structures (0.004 in.)",
+      "limit_mm": 0.1,
+      "max_exceeds": true
+    }
+  ]
+}

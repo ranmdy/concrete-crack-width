@@ -49,3 +49,7 @@ I ran `validate.py` from inside `src/`, and it used a relative output path. Outp
 Every other case read within a few percent at 2.0 mm, so this one looked wrong. The 2 mm crack had about 2500 skeleton points where about 1700 were expected, and the width dipped to 0.4-0.9 mm at two spots along it. A dark air void drawn inside the crack raised the local "peak depth". The crack floor around it then fell below half of that, so the mask got a hole, and the skeleton went round both sides of the hole and reported two thin cracks.
 
 Real cracks get dark debris and deeper spots too, so I fixed this in the method, not the test data. `refine_edges` now fills enclosed holes smaller than (widest expected crack)^2. Afterwards the same crack reads 1.92 mm with the right point count, and the paper cases didn't change. Fixed.
+
+## 2026-12-10 - marker measured as a 6 mm crack when scale came from --mm-per-px
+
+The marker is only blanked out of the crack search when it's used for scale. With `--mm-per-px` or `--ruler`, the marker's black square edges went through the black-hat filter as a crack and the report said max 6.3 mm. Now the script always looks for a marker and blanks it if there is one, whatever the scale source. Same photo afterwards: max 2.00 mm, which is the widest line. Fixed.

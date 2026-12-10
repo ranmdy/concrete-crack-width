@@ -41,14 +41,17 @@ def measure(image, marker_mm=None, marker_id=None, mm_per_px=None, ruler=None, r
             mmpp = sc.mm_per_px_from_marker(found, marker_mm)
             corners = found
             out["scale_source"] = "ArUco marker, no perspective correction"
-    elif ruler:
-        mmpp = sc.mm_per_px_from_ruler(ruler[:2], ruler[2:4], ruler[4])
-        out["scale_source"] = "two points on a ruler"
-    elif mm_per_px:
-        mmpp = mm_per_px
-        out["scale_source"] = "given mm per pixel"
     else:
-        mmpp = None
+        if ruler:
+            mmpp = sc.mm_per_px_from_ruler(ruler[:2], ruler[2:4], ruler[4])
+            out["scale_source"] = "two points on a ruler"
+        elif mm_per_px:
+            mmpp = mm_per_px
+            out["scale_source"] = "given mm per pixel"
+        else:
+            mmpp = None
+        # a marker in the frame still has to be blanked even if it isn't used for scale
+        corners, _ = sc.find_marker(image, marker_id)
 
     h, w = work.shape[:2]
     keep = np.ones((h, w), bool)
