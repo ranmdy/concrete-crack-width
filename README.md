@@ -4,7 +4,7 @@ This takes one photo of a concrete crack with a small printed ArUco marker stuck
 
 On site, crack width is usually read off a crack comparator card or a crack microscope at the one spot that looks widest. That is quick, but it's one number at one point, it depends on who's holding the card, and it leaves no record. I wanted to see how far a phone photo can go: same width check, but along the whole crack, with a picture you can come back to later. Width matters because most serviceability and durability limits for RC are written in terms of it, and 0.3 mm is the number most people have in their head.
 
-Status, honestly: the pipeline works and I've validated it on rendered photos of a test pattern with known widths, and scored the crack segmentation on the public DeepCrack dataset. I have not yet validated it on real photos of real cracks, and the SAM 3 part hasn't run because the weights are gated (more on both below).
+Status, honestly: the pipeline works and I've validated it on rendered photos of a test pattern with known widths, and scored the crack segmentation on the public DeepCrack dataset. I have since tested it on public measurements of real cracks, with mixed results: good on sharp scans above about 0.2 mm, not good enough yet on phone photos (see [Real cracks](#real-cracks-public-data)). The SAM 3 part hasn't run because the weights are gated.
 
 ## How it works
 
@@ -153,7 +153,7 @@ Two things I'd watch for. SAM 3 works at about 1000 px, so a hairline in a 12 MP
 
 ## Limitations
 
-The mm numbers are validated on synthetic photos only. Real cracks have rough, spalled lips, dirt, and depth that changes how dark they look. A rendered stripe doesn't have any of that. The printed sheet is the next step, then real cracks next to a crack-width card.
+The tables above come from synthetic photos. Real cracks have rough, spalled lips, dirt, and depth that changes how dark they look. A rendered stripe doesn't have any of that, and the next section shows how much it matters.
 
 Thin cracks read wide. Once a crack is under about 2 to 3 pixels wide, the blur sets the apparent width, not the crack. The script can still find such a crack, but the number it reports is an upper bound. Get closer.
 
@@ -167,14 +167,31 @@ The classical detector will also pick up formwork lines, joint edges, scratches 
 
 The code is MIT (see `LICENSE`). The DeepCrack images and labels are not mine and are not in the repo; they stay under the authors' non-commercial research and education terms. Meta's SAM 3 weights have their own licence on the model page.
 
+## Real cracks, public data
+
+In December 2026 I ran the unchanged tool on two public data sets measured by other people.
+
+**Scans at 6400 dpi** (krkCMd, Jakubowski and Tomczak 2024, [doi:10.5281/zenodo.14568863](https://doi.org/10.5281/zenodo.14568863)), against widths read by a person. The width step reads 0.046 mm too wide in the middle case. After removing a fixed offset of 0.054 mm, measured on other images, the middle error is 0.024 mm. Share of cracks within 20 % of the right width, offset removed:
+
+| width (mm) | 0–0.05 | 0.05–0.1 | 0.1–0.2 | 0.2–0.3 | 0.3–0.4 | over 0.4 |
+|---|---|---|---|---|---|---|
+| within 20 % | 12 % | 22 % | 55 % | 80 % | 91 % | 96 % |
+
+The search step did badly on these strips: it missed 42 % of the cracks and reported a crack on 28 % of the healed ones. The strips are only 2 mm wide, which leaves too little plain concrete to judge the noise from.
+
+**Phone photos of a cracked beam** (CrackQuant, Krefft et al. 2026, [doi:10.5281/zenodo.18770146](https://doi.org/10.5281/zenodo.18770146)), about 0.05 mm per pixel, against digital image correlation. The tool found 26 % of the spots under 0.1 mm, 68 % of those between 0.2 and 0.3 mm, and all of those over 0.4 mm. It reads cracks over 0.4 mm about 0.22 mm too narrow, though part of that may be the reference, which measures movement and not the visible gap.
+
+So on phone photos I would use it to find cracks above about 0.3 mm, and not yet to report their width. The offset is not built into the tool, because it was measured on scans.
+
 ## Status and next steps
 
-Finished: the one-photo script (marker scale, perspective correction, classical segmentation, skeleton widths, annotated image and report with the code limits), the synthetic test pattern with its validation table, the printable A4 sheet, and the DeepCrack comparison for the classical method. The width accuracy numbers above are all from rendered photos.
+Finished: the one-photo script (marker scale, perspective correction, classical segmentation, skeleton widths, annotated image and report with the code limits), the synthetic test pattern with its validation table, the printable A4 sheet, and the DeepCrack comparison for the classical method. It has also been run on two public sets of real cracks.
 
 Open:
 
 - SAM 3 has not run. The weights are gated on Hugging Face with manual approval and I don't have access, so the SAM 3 row in the DeepCrack table is empty and `--method sam3-text` / `sam3-points` are untested against real weights.
-- No real-photo validation yet. I need photos of the printed test sheet, and then of real cracks next to a crack-width card or a ruler, to find out how far the synthetic results carry over.
+- Wide cracks read too narrow on real phone photos. I need photos of my own with the marker and a crack-width card at a known spot, to find out how much of that is the tool and how much is the reference.
+- The search step needs enough plain concrete around the crack. It should say so when there isn't any.
 - DeepCrack has a few very wide cracks the fixed 31 px kernel can't handle (see the results section). A multi-scale kernel would fix that.
 - Not done: per-crack reporting (one width summary per separate crack), and a lens distortion check for wide-angle shots.
 
