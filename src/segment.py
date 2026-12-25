@@ -62,10 +62,14 @@ def detect_classical(gray, kernel_px=31, k_high=6.0, k_low=3.0, min_len_px=30,
     gray = to_gray(gray)
     g = cv2.GaussianBlur(gray, (0, 0), blur) if blur > 0 else gray
     depth = depth_map(g, kernel_px)
+    # noise level from the pixels we are actually searching. Zeroing the excluded
+    # area first and then taking the MAD makes the threshold collapse to nothing
+    # whenever the ROI is small.
+    sample = depth[keep] if keep is not None and keep.any() else depth
+    med = np.median(sample)
+    mad = 1.4826 * np.median(np.abs(sample - med)) + 1e-3
     if keep is not None:
         depth[~keep] = 0
-    med = np.median(depth)
-    mad = 1.4826 * np.median(np.abs(depth - med)) + 1e-3
     mask = apply_hysteresis_threshold(depth, med + k_low * mad, med + k_high * mad)
     mask = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)).astype(bool)
     return drop_blobs(mask, min_len_px)

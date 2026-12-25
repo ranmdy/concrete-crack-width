@@ -33,7 +33,7 @@ Status, honestly: the pipeline works and I've validated it on rendered photos of
 
 Both tables are design limits. They cap a calculated crack width under a stated load combination (quasi-permanent for RC in EC2), and EC2's values are only recommended ones that national annexes change. ACI itself calls its table a guide to "reasonable" widths and says a portion of cracks in a structure can be expected to exceed them. A width measured on the surface of an existing member at some unknown load is a different quantity. So the report says "exceeds" or "within" as a flag to look closer, not as a code check.
 
-I read Table 7.1N in the TU Delft CIE lecture notes on crack width control, which reproduce it. Web sources disagreed on the XD/XS value and the 0.2 mm figure seems to come from a national annex (details in `notes/errors.md`). I checked the ACI rows in inches against the reproduction in UFC 3-310-02A; ACI's FAQ confirms it is Table 4.1.
+The ACI row names above are as I found them quoted in secondary sources; I haven't had ACI 224R-01 itself open, only reproductions of the table. I read Table 7.1N in the TU Delft CIE lecture notes on crack width control, which reproduce it. Web sources disagreed on the XD/XS value and the 0.2 mm figure seems to come from a national annex (details in `notes/errors.md`). I checked the ACI rows in inches against the reproduction in UFC 3-310-02A; ACI's FAQ confirms it is Table 4.1.
 
 ## Taking the photo
 
@@ -42,7 +42,7 @@ This is the procedure I'd follow, based on the validation below. It hasn't been 
 1. Print the marker at 100 % (no fit to page; the PDF in `data/test_pattern/` has one, as id 7) and check its printed side with a ruler. The scale comes entirely from that number, so a print that is 1 % off makes every width 1 % off. Glue it to card so it stays flat.
 2. Stick or hold it flat on the concrete, in the same plane as the crack and within a few centimetres of it. If the marker sits on something thick, say a 5 mm block, the scale is off by roughly that thickness over the camera distance: 5 mm at 200 mm is 2.5 %.
 3. Get close enough that the thinnest crack you care about is at least about 3 pixels wide. Below that, blur makes it read wider than it is (see the validation). A phone main camera has a focal length of roughly 3000 px at 4000 px image width. That's my assumption for a typical 12 MP phone, and the script prints the actual mm/px from the marker. With that focal length, distance ≈ 3000 / (px per mm), so 15 px/mm, enough to resolve 0.2 mm, means about 20 cm. Use the 1x lens, not ultra-wide (more distortion) and not digital zoom (no extra detail).
-4. Hold the camera roughly square to the surface. The perspective correction handles tilt, and the test cases up to 35° were fine. But the far side of the photo gets fewer pixels per mm as tilt grows, so stay under about 30°.
+4. Hold the camera roughly square to the surface. The perspective correction handles tilt, and the synthetic cases up to 35° were fine. The far side of the photo gets fewer pixels per mm as tilt grows, and real lenses and surfaces are messier than my renders, so I'd stay under about 30° until I've checked it on real photos.
 5. Use soft, even light: overcast daylight or shade. Avoid direct flash, which glares on the marker and flattens the crack shadow. Avoid low raking sun, which throws a shadow off one lip of the crack that reads as extra width.
 6. Tap to focus on the crack, and take two or three shots.
 
@@ -120,7 +120,7 @@ The error depends on how many pixels wide the crack is, not on how many mm. Over
 
 So the rule is at least 3 px across the crack. For 0.3 mm that means 10 px/mm or better; for 0.2 mm, 15 px/mm. Under that the method still finds the crack, but blur sets the width it reports, so read the number as an upper bound. Soft focus makes it worse: 0.3 mm read as 0.39 at 1.6 px blur.
 
-For 0.3 mm and up at 12 px/mm or better, every case was within 0.08 mm (7.6 %) of the true width, including the fake concrete and 35° of tilt. Wide cracks on concrete read 3 to 5 % narrow. The texture inside the crack lifts the darkest point, so the half-depth edge moves in a little.
+For 0.3 mm and up at 12 px/mm or better, every case was within 0.08 mm (7.6 %) of the true width, including the fake concrete and 35° of tilt. Wide cracks on concrete read 3 to 6 % narrow. My guess is that texture inside the crack lifts the darkest point, which moves the half-depth edge in a little, but I haven't tested that.
 
 Perspective: with correction, 20° and 35° of tilt made no visible difference. Without it (scale from the marker's mean side length only), the 2.0 mm crack read 2.05 at 20° and 2.18 at 35°, and the 1.5 mm crack 1.56 at 35°. That's about the size you'd expect. The tilt shortens the marker in one direction only, so its average side in pixels is short by about (1 + cos θ)/2 and the mm/px comes out too big by the inverse of that for widths measured across the tilt axis: about 3 % at 20° and 10 % at 35°, close to the 2.5 % and 9 % measured. For cracks running the other way the error flips sign, so a no-correction number can be off either way. That's why the marker is used for the full homography and not just as a ruler.
 
@@ -162,6 +162,23 @@ The width is the visible surface opening, measured perpendicular to the skeleton
 The marker gives scale only in its own plane. A curved surface, a crack running round a corner, or a marker on a different face than the crack breaks the assumption. Lens distortion isn't modelled either. Phone JPEGs come out already corrected, which is fine near the centre of the frame but less so at the edges.
 
 The classical detector will also pick up formwork lines, joint edges, scratches and ruler tick marks. The shape filter removes blobs but not other long dark lines. Use `--roi`, or SAM point prompts once they work.
+
+## Licence
+
+The code is MIT (see `LICENSE`). The DeepCrack images and labels are not mine and are not in the repo; they stay under the authors' non-commercial research and education terms. Meta's SAM 3 weights have their own licence on the model page.
+
+## Status and next steps
+
+Finished: the one-photo script (marker scale, perspective correction, classical segmentation, skeleton widths, annotated image and report with the code limits), the synthetic test pattern with its validation table, the printable A4 sheet, and the DeepCrack comparison for the classical method. The width accuracy numbers above are all from rendered photos.
+
+Open:
+
+- SAM 3 has not run. The weights are gated on Hugging Face with manual approval and I don't have access, so the SAM 3 row in the DeepCrack table is empty and `--method sam3-text` / `sam3-points` are untested against real weights.
+- No real-photo validation yet. I need photos of the printed test sheet, and then of real cracks next to a crack-width card or a ruler, to find out how far the synthetic results carry over.
+- DeepCrack has a few very wide cracks the fixed 31 px kernel can't handle (see the results section). A multi-scale kernel would fix that.
+- Not done: per-crack reporting (one width summary per separate crack), and a lens distortion check for wide-angle shots.
+
+What I need to supply to close these: access to `facebook/sam3` (request it on the model page, then `hf auth login`), a printer and a phone for the test sheet, and a few real cracks with a card in frame.
 
 ## References
 

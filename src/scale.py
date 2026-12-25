@@ -12,7 +12,7 @@ def find_marker(image, marker_id=None):
     params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
     detector = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(MARKER_DICT), params)
     corners, ids, _ = detector.detectMarkers(gray)
-    if ids is None:
+    if ids is None or len(ids) == 0:
         return None, None
     ids = ids.ravel()
     if marker_id is not None:

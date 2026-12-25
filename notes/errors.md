@@ -59,3 +59,15 @@ The marker is only blanked out of the crack search when it's used for scale. Wit
 The full test run gave a width mean absolute error of 3.5 px, which didn't fit with a median error of about 1 px. Sorting by error, the worst images all have labelled cracks 37 to 50 px wide, while the black-hat kernel tuned on train is 31 px. A closing can't fill a dark area wider than its kernel, so only the two edges of those cracks come through. Checked on 11301-3: kernel 31 gives F1 0.37, kernel 61 gives 0.79, kernel 121 gives 0.91.
 
 Not fixed. For photos, the kernel is set from mm/px and `--max-crack-mm` (default 3 mm), so it scales with the image. For DeepCrack (no scale) the fix would be a multi-scale black-hat, or the max over a few kernels. I didn't retune on the test set. The numbers in the README are from the single run with train-picked parameters, and the README explains the outliers. Open.
+
+## 2026-12-25 - --roi flooded the result with noise
+
+Found in a final smoke test of the less-used options. With `--roi` on a photo where the box covered only part of the cracks, the script returned 137,409 skeleton points instead of about 16,000, and a max of 1.04 mm with a p95 of 0.27 mm. The cause: I zeroed the excluded pixels in the black-hat image and then took the median and MAD of the whole thing. With most of the image at zero the MAD collapses to about nothing, so the threshold sits on the noise floor and every speck passes. The same thing happens, more mildly, with the marker blanking and with the empty corners left by perspective correction. Noise level now comes only from pixels inside the search area. Same photo with the ROI: 9,346 points, max 0.51 mm. Full-frame results didn't change on that photo (2.002 mm max, 17,580 points before and after), and I reran the whole synthetic validation afterwards: all 110 crack/case results kept the same found or missed status and no median moved by more than 0.002 mm, so the tables in the README stand. Fixed.
+
+## 2026-12-25 - "no marker found" crashed instead of explaining
+
+On a photo cropped so the marker was cut off, the script died with `ValueError: attempt to get argmax of an empty sequence` instead of saying no marker was found. OpenCV 5 returns an empty array for the ids, not None, and I only checked for None. Now both are handled and the message says to check the marker is in frame, flat, in focus and free of glare. Fixed.
+
+## 2026-12-25 - README pass
+
+Re-read the README against the outputs. Changed: the concrete underestimate is 3 to 6 %, not 3 to 5 % (the 1.0 mm crack reads 0.943 to 0.957), and the explanation for it is now marked as a guess because I never tested it; the tilt advice now says why I'd stay under 30 degrees even though 35 worked on synthetic photos; the ACI row names are marked as quoted from secondary sources, since I have only seen reproductions of the table; added licence and status sections. Nothing else in the README disagreed with the CSVs. Closed with the SAM 3 weights and real-photo validation still open.
